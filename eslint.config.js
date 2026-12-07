@@ -6,7 +6,6 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-
 export default defineConfig([
   globalIgnores(['dist']),
   {
