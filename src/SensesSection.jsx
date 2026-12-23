@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
-import { motion, AnimatePresence, useScroll, useMotionValueEvent, useTransform, wrap } from 'framer-motion'
+import { motion, AnimatePresence, useScroll, useMotionValueEvent, useMotionValue, useAnimationFrame, useReducedMotion, wrap } from 'framer-motion'
 
-// How many full half-widths each row travels over the section's whole scroll.
-// Higher = faster horizontal movement per unit of page scroll.
-const MARQUEE_LOOPS = 0.2
+// Auto-scroll speed of the background marquee rows, in pixels per second.
+const MARQUEE_SPEED = 40
 
 // ---- Card icons (two-shade gradient on the dark card surface) ----
 // SVG stroke gradients via `url(#id)` refs don't render in this app (its
@@ -108,9 +107,9 @@ const CARDS = [
   },
 ]
 
-// One horizontal marquee row whose position is driven by the section's scroll
-// progress (not a timer). Two identical halves with a wrap keep it seamless.
-function MarqueeRow({ word, variant, direction = 1, progress }) {
+// One horizontal marquee row that auto-scrolls continuously (independent of page
+// scroll). Two identical halves with a wrap keep it seamless.
+function MarqueeRow({ word, variant, direction = 1 }) {
   // `word` can be a single string or a list of words to cycle through.
   const words = Array.isArray(word) ? word : [word]
   const half = (
@@ -139,13 +138,14 @@ function MarqueeRow({ word, variant, direction = 1, progress }) {
     return () => ro.disconnect()
   }, [])
 
-  // Map scroll progress (0→1) to a horizontal offset, wrapped into one half-width
-  // so it loops seamlessly. Direction flips which way it slides as you scroll.
-  const x = useTransform(progress, (p) => {
-    if (!halfWidth) return 0
-    const travel = p * halfWidth * MARQUEE_LOOPS
-    const signed = direction > 0 ? -travel : travel
-    return wrap(-halfWidth, 0, signed)
+  // Time-driven offset, wrapped into one half-width so it loops seamlessly.
+  // `direction` flips which way it slides. Frozen for reduced-motion users.
+  const x = useMotionValue(0)
+  const reduce = useReducedMotion()
+  useAnimationFrame((t) => {
+    if (!halfWidth || reduce) return
+    const travel = (t / 1000) * MARQUEE_SPEED
+    x.set(wrap(-halfWidth, 0, direction > 0 ? -travel : travel))
   })
 
   return (
@@ -166,14 +166,6 @@ export default function SensesSection() {
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start start', 'end end'],
-  })
-
-  // Separate progress for the background marquee: starts the moment the section
-  // begins entering the viewport (start hits bottom) rather than when it pins at
-  // the top — so the text is already drifting as the section scrolls into view.
-  const { scrollYProgress: marqueeProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
   })
 
   // Card boundaries along the scroll. Card 1 ends sooner (it also shows while
@@ -287,7 +279,6 @@ export default function SensesSection() {
             word={['COLLABORATE', 'COMMUNITY', 'CONNECT', 'CREATE', 'CONTENT']}
             variant="marquee-row--bright"
             direction={1}
-            progress={marqueeProgress}
           />
 
           <h2
@@ -301,7 +292,6 @@ export default function SensesSection() {
             word={['INFLUENCE', 'EXPOSURE', 'BRAND READY']}
             variant="marquee-row--sm"
             direction={-1}
-            progress={marqueeProgress}
           />
 
           <div className="shrink-0 w-full max-w-sm px-6">{cardBlock}</div>
@@ -310,7 +300,6 @@ export default function SensesSection() {
             word={['INFLUENCE', 'CREDIBILITY', 'REACH', 'INSIGHTS']}
             variant="marquee-row--sm"
             direction={1}
-            progress={marqueeProgress}
           />
 
           <p className="shrink-0 text-white/75 text-base leading-snug px-8">
@@ -321,7 +310,6 @@ export default function SensesSection() {
             word={['ENGAGEMENT', 'BRAND DEALS', 'MEDIA KIT', 'OPPORTUNITIES', 'PARTNERSHIPS']}
             variant="marquee-row--bright"
             direction={1}
-            progress={marqueeProgress}
           />
         </div>
 
@@ -335,7 +323,6 @@ export default function SensesSection() {
                 word={['COLLABORATE', 'COMMUNITY', 'CONNECT', 'CREATE', 'CONTENT']}
                 variant="marquee-row--bright"
                 direction={1}
-                progress={marqueeProgress}
               />
             </div>
 
@@ -344,13 +331,11 @@ export default function SensesSection() {
                 word={['INFLUENCE', 'EXPOSURE', 'BRAND READY']}
                 variant="marquee-row--sm"
                 direction={-1}
-                progress={marqueeProgress}
               />
               <MarqueeRow
                 word={['INFLUENCE', 'CREDIBILITY', 'REACH', 'INSIGHTS']}
                 variant="marquee-row--sm"
                 direction={1}
-                progress={marqueeProgress}
               />
             </div>
 
@@ -359,7 +344,6 @@ export default function SensesSection() {
                 word={['ENGAGEMENT', 'BRAND DEALS', 'MEDIA KIT', 'OPPORTUNITIES', 'PARTNERSHIPS']}
                 variant="marquee-row--bright"
                 direction={1}
-                progress={marqueeProgress}
               />
             </div>
           </div>
