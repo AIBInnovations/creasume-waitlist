@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { motion, AnimatePresence, useScroll, useMotionValueEvent, useMotionValue, useAnimationFrame, useReducedMotion, wrap } from 'framer-motion'
+import { motion, AnimatePresence, useMotionValue, useAnimationFrame, useReducedMotion, wrap } from 'framer-motion'
 
 // Auto-scroll speed of the background marquee rows, in pixels per second.
 const MARQUEE_SPEED = 40
@@ -158,26 +158,19 @@ function MarqueeRow({ word, variant, direction = 1 }) {
   )
 }
 
-export default function SensesSection() {
-  const ref = useRef(null)
-  // The section is tall (one viewport per card). While scrolling through it the
-  // inner panel is pinned (sticky) and the scroll progress drives which card is
-  // active. Once the last card is past, the section releases to the next one.
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start start', 'end end'],
-  })
+// Seconds each card stays up before the next one auto-advances.
+const CARD_INTERVAL_MS = 5000
 
-  // Card boundaries along the scroll. Card 1 ends sooner (it also shows while
-  // the section scrolls in, so it would otherwise feel too long); card 2 gets a
-  // longer stretch so it doesn't flash by; card 3 keeps its tail.
-  const THRESHOLDS = [0.2, 0.66]
+export default function SensesSection() {
+  // Cards rotate on a timer; clicking a dash jumps to that card. `active` is in
+  // the effect deps so a manual click restarts the countdown.
   const [active, setActive] = useState(0)
-  useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    let idx = 0
-    while (idx < THRESHOLDS.length && p >= THRESHOLDS[idx]) idx++
-    setActive(idx)
-  })
+  const reduce = useReducedMotion()
+  useEffect(() => {
+    if (reduce) return
+    const id = setInterval(() => setActive((a) => (a + 1) % CARDS.length), CARD_INTERVAL_MS)
+    return () => clearInterval(id)
+  }, [active, reduce])
 
   const card = CARDS[active]
 
@@ -229,17 +222,24 @@ export default function SensesSection() {
         </motion.div>
       </AnimatePresence>
 
-      {/* progress dashes */}
+      {/* card selector dashes (click to jump) */}
       <div className="absolute bottom-6 left-6 md:bottom-8 md:left-10 flex items-center gap-2">
         {CARDS.map((_, i) => (
-          <span
+          <button
             key={i}
-            className="h-0.75 rounded-full transition-all duration-300"
-            style={{
-              width: i === active ? 32 : 18,
-              backgroundColor: i === active ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.25)',
-            }}
-          />
+            type="button"
+            aria-label={`Show card ${i + 1}`}
+            onClick={() => setActive(i)}
+            className="py-2 cursor-pointer"
+          >
+            <span
+              className="block h-0.75 rounded-full transition-all duration-300"
+              style={{
+                width: i === active ? 32 : 18,
+                backgroundColor: i === active ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.25)',
+              }}
+            />
+          </button>
         ))}
       </div>
     </div>
@@ -265,8 +265,8 @@ export default function SensesSection() {
     'Everything you need to present your influence professionally and get discovered by the right brands.'
 
   return (
-    <section ref={ref} className="relative z-10" style={{ height: `${CARDS.length * 160}vh` }}>
-      <div className="sticky top-0 h-screen overflow-hidden">
+    <section className="relative z-10 h-screen">
+      <div className="h-full overflow-hidden">
 
         {/* ===================== PHONE LAYOUT (< md) =====================
             One vertical column where the marquee lines and the content are
