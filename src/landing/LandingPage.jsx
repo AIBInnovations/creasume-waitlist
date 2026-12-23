@@ -63,65 +63,6 @@ function Marquee({ children, duration = 22, className = '', reverse = false, rep
   )
 }
 
-const BRAND_CHIP_CLASS = 'flex items-center gap-4 rounded-2xl px-9 py-6 mx-3 shrink-0'
-const BRAND_CHIP_STYLE = {
-  width: '270px',
-  background: 'linear-gradient(135deg, rgba(20,40,30,0.9) 0%, rgba(10,16,30,0.9) 100%)',
-  border: '1px solid rgba(255,255,255,0.08)',
-}
-
-// Spotify-style placeholder chip — shown only until an admin adds real brands
-// (Admin → Landing page → Brands).
-function BrandChip() {
-  return (
-    <div className={BRAND_CHIP_CLASS} style={BRAND_CHIP_STYLE}>
-      <span className="flex items-center justify-center w-12 h-12 rounded-full shrink-0" style={{ background: '#1DB954' }}>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="11" fill="#1DB954" />
-          <path d="M7 14.5c2.5-.8 5.5-.6 8 1M7 11.5c3-1 7-.7 10 1.2M7 8.5c3.5-1.1 8.5-.6 12 1.5"
-            stroke="#0b0b0b" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      </span>
-      <span className="text-white font-semibold text-2xl" style={{ fontFamily: "'Outfit', sans-serif" }}>Spotify</span>
-    </div>
-  )
-}
-
-// A real admin-added brand. Becomes a link when a website was supplied; the
-// logo falls back to the brand's initial so a missing image never breaks it.
-function RealBrandChip({ brand }) {
-  const initial = (brand.name || '?').trim().charAt(0).toUpperCase()
-  const inner = (
-    <>
-      {brand.imageUrl ? (
-        <img
-          src={brand.imageUrl}
-          alt={brand.name}
-          className="w-12 h-12 rounded-full shrink-0 object-cover"
-          style={{ background: 'rgba(255,255,255,0.06)' }}
-        />
-      ) : (
-        <span
-          className="grid place-items-center w-12 h-12 rounded-full shrink-0 text-white font-bold text-xl"
-          style={{ background: 'rgba(255,255,255,0.14)' }}
-        >
-          {initial}
-        </span>
-      )}
-      <span className="text-white font-semibold text-2xl truncate" style={{ fontFamily: "'Outfit', sans-serif" }}>
-        {brand.name}
-      </span>
-    </>
-  )
-  return brand.website ? (
-    <a href={brand.website} target="_blank" rel="noreferrer" className={`${BRAND_CHIP_CLASS} no-underline`} style={BRAND_CHIP_STYLE}>
-      {inner}
-    </a>
-  ) : (
-    <div className={BRAND_CHIP_CLASS} style={BRAND_CHIP_STYLE}>{inner}</div>
-  )
-}
-
 export default function LandingPage() {
   const isMobile = useIsMobile()
 
@@ -585,31 +526,6 @@ export default function LandingPage() {
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#E432A5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>
         </div>
-      </section>
-
-      {/* ============ BRANDS THAT TRUST CREASUME ============ */}
-      {/* id anchors the footer's "Achievements" link (see FooterCard). */}
-      <section id="achievements" className="relative z-10 py-12 md:py-20 overflow-hidden scroll-mt-24">
-        <div className="text-center mb-10 md:mb-14 px-8">
-          <h2 className="text-3xl md:text-5xl font-bold mb-3">Brands that Trust Creasume</h2>
-          <p className="text-white/60 text-sm md:text-base">Discover brands that trust Creasume for getting their collaborations</p>
-        </div>
-        {/* Same rule as the testimonials: scroll only once there are enough chips
-            to overflow the screen. Below that, show each brand exactly once,
-            centred — one brand added means one chip, not a repeating loop. */}
-        {!landing.brands.length ? (
-          <Marquee duration={22}>
-            {Array.from({ length: 6 }).map((_, i) => <BrandChip key={i} />)}
-          </Marquee>
-        ) : landing.brands.length >= 6 ? (
-          <Marquee duration={22} repeat={1}>
-            {landing.brands.map((b) => <RealBrandChip key={b._id} brand={b} />)}
-          </Marquee>
-        ) : (
-          <div className="flex flex-wrap justify-center gap-y-6 px-8">
-            {landing.brands.map((b) => <RealBrandChip key={b._id} brand={b} />)}
-          </div>
-        )}
       </section>
 
       {/* ============ YOUR NEXT BRAND DEAL ============ */}

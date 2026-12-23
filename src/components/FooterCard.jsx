@@ -38,7 +38,6 @@ const CREASUME = [
   ['Insights', 'section', 'insights'],
   ['Plans', 'route', '/pricing'],
   ['Testimonial', 'section', 'testimonial'],
-  ['Achievements', 'section', 'achievements'],
 ]
 const COMPANY = [
   ['Terms and Conditions', 'route', '/terms'],
