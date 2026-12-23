@@ -528,23 +528,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============ YOUR NEXT BRAND DEAL ============ */}
-      <section className="relative z-10 px-8 sm:px-12 md:px-20 lg:px-28 py-16 md:py-24 text-center overflow-hidden">
-        <motion.h2
-          className="text-3xl md:text-5xl font-medium mb-8"
-          style={{ background: 'linear-gradient(90deg, #9EA5E2 0%, #C7CBF0 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
-          initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.5, ease: 'easeOut' }}
-        >
-          Your next brand deal starts here
-        </motion.h2>
-        <motion.a
-          href={dashHref} onClick={(e) => { e.preventDefault(); goToPath(dashHref) }} className="hover-shine inline-flex items-center justify-center rounded-full px-10 h-[54px] font-semibold text-white" style={{ background: 'linear-gradient(180deg, #2116B9 0%, #1a1f72 100%)', fontSize: '18px', fontFamily: "'Gelion', 'Outfit', sans-serif" }}
-          initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
-        >
-          {primaryLabel}
-        </motion.a>
-      </section>
-
       {/* ============ PRICING ============ */}
       <Pricing onGetStarted={() => goToPath(pricingHref)} />
 
