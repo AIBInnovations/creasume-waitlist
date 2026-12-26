@@ -132,6 +132,14 @@ export default function PricingPage() {
     return { list: p.priceInr, now: Math.round(p.priceInr * (100 - offerPct)) / 100 }
   }
 
+  // Headline price for a column. Comes from the DB plan (so an admin price edit
+  // shows up here) — the typed-in `col.name` is only the fallback while plans
+  // load, or if no DB plan matches.
+  const sticker = (col) => {
+    const p = matchPlan(dbPlans, col)
+    return p && p.priceInr > 0 ? `₹${fmt(p.priceInr)}` : col.name
+  }
+
   // Match a pricing column to a real DB plan: by slug first (stable), then by
   // the displayed price as a fallback if the slugs were ever renamed.
   const matchPlan = (list, col) => {
@@ -307,7 +315,7 @@ export default function PricingPage() {
                     </span>
                   )}
                   <span className="text-white font-bold" style={{ fontFamily: FONT, fontSize: 'clamp(15px, 4vw, 34px)' }}>
-                    {priceFor(plan) ? `₹${fmt(priceFor(plan).now)}` : plan.name}
+                    {priceFor(plan) ? `₹${fmt(priceFor(plan).now)}` : sticker(plan)}
                   </span>
                   <span className="text-white/55 text-[9px] sm:text-[13px]">{plan.unit}</span>
                 </div>
