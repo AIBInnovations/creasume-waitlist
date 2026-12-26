@@ -65,9 +65,9 @@ function Marquee({ children, duration = 22, className = '', reverse = false, rep
 
 function StatChip({ icon, label, value, className }) {
   return (
-    <div className={`absolute flex items-center gap-3 rounded-2xl border border-white/30 bg-[#14142E]/70 backdrop-blur-md px-3 py-2 md:px-5 md:py-3 ${className}`}>
-      <svg viewBox="0 0 24 24" className="w-6 h-6 md:w-9 md:h-9 text-[#B9A6FF]" aria-hidden="true">{icon}</svg>
-      <div className="border-l border-white/30 pl-3 leading-tight" style={{ fontFamily: "'Outfit', sans-serif" }}>
+    <div className={`relative order-2 lg:absolute flex flex-col lg:flex-row items-center justify-center text-center lg:text-left gap-1.5 lg:gap-3 rounded-2xl border border-white/30 bg-[#14142E]/70 backdrop-blur-md px-2 py-3 lg:px-5 ${className}`}>
+      <svg viewBox="0 0 24 24" className="w-6 h-6 lg:w-9 lg:h-9 text-[#B9A6FF]" aria-hidden="true">{icon}</svg>
+      <div className="leading-tight lg:border-l lg:border-white/30 lg:pl-3" style={{ fontFamily: "'Outfit', sans-serif" }}>
         <div className="text-[11px] md:text-sm text-white/80">{label}</div>
         <div className="text-lg md:text-2xl font-bold">{value}</div>
       </div>
@@ -165,7 +165,7 @@ export default function LandingPage() {
         }}
       />
       {/* "Scroll down for more" hint on the hero (fades out once they scroll) */}
-      <ScrollCue />
+      <div className="hidden lg:block"><ScrollCue /></div>
 
       {/* Starfield */}
       <div className="starfield" />
@@ -275,18 +275,18 @@ export default function LandingPage() {
           </motion.div>
 
           {/* Hero portrait with floating stat chips (sample numbers) */}
-          <div className="relative w-full max-w-[640px] mx-auto aspect-square lg:w-[min(100%,calc(100svh-230px))] lg:mr-0">
+          <div className="relative w-full max-w-[640px] mx-auto grid grid-cols-3 gap-2 sm:gap-3 lg:block lg:aspect-square lg:w-[min(100%,calc(100svh-230px))] lg:mr-0">
             <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(closest-side, rgba(70,72,160,0.45), transparent)' }} />
             <img src="/hero-creator.webp" alt="Creator silhouette" width="1100" height="1100" fetchPriority="high"
-              className="relative w-full h-full object-contain select-none pointer-events-none p-[11%] pb-0 lg:p-0"
+              className="relative col-span-3 w-full aspect-square lg:h-full object-contain select-none pointer-events-none"
               style={{ maskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)' }} />
-            <StatChip className="top-[10%] right-0 lg:-right-[3%]" label="Followers" value="48.2K"
+            <StatChip className="lg:top-[10%] lg:-right-[3%]" label="Followers" value="48.2K"
               icon={<path d="M16 11a3 3 0 100-6 3 3 0 000 6zM8 11a3 3 0 100-6 3 3 0 000 6zm0 2c-2.700 0-6 1.300-6 4v2h12v-2c0-2.700-3.300-4-6-4zm8 0c-.400 0-.900 0-1.400.100 1.400 1 2.400 2.200 2.400 3.900v2h5v-2c0-2.700-3.300-4-6-4z" fill="currentColor" />} />
-            <StatChip className="top-[54%] left-0 lg:-left-[14%]" label="Engagement" value="6.4%"
+            <StatChip className="lg:top-[54%] lg:-left-[14%]" label="Engagement" value="6.4%"
               icon={<path d="M3 17l6-6 4 4 8-8m-6 0h6v6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />} />
-            <StatChip className="top-[70%] right-0 lg:-right-[3%]" label="Reel views" value="112K"
+            <StatChip className="lg:top-[70%] lg:-right-[3%]" label="Reel views" value="112K"
               icon={<path d="M4 4h16a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1zm-1 5h18M8 4l3 5m3-5l3 5m-7 3v5l4-2.500z" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinejoin="round" />} />
-            <span className="animate-pulse motion-reduce:animate-none absolute top-[calc(10%+92px)] right-0 lg:-right-[3%] inline-flex items-center gap-2 rounded-full border border-white/40 bg-[#0B0B1F]/80 px-3 py-1 text-xs md:text-sm font-semibold">
+            <span className="animate-pulse motion-reduce:animate-none relative order-1 col-span-3 justify-self-center lg:absolute lg:top-[calc(10%+92px)] lg:-right-[3%] inline-flex items-center gap-2 rounded-full border border-white/40 bg-[#0B0B1F]/80 px-3 py-1 text-xs md:text-sm font-semibold">
               @yourhandle
               <svg width="16" height="16" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1D9BF0" /><path d="M7 12.500l3.200 3.200L17 9" fill="none" stroke="#fff" strokeWidth="2.500" /></svg>
             </span>
