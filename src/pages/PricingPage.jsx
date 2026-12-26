@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import SiteNav from '../components/SiteNav.jsx'
 import FooterCard from '../components/FooterCard.jsx'
-import TrialBanner from '../components/TrialBanner.jsx'
 import Seo from '../shared/Seo.jsx'
 import { goToPath } from '../router.js'
 import { isLoggedIn, fetchPlans, buyPlan, getStoredUsername, setStoredUsername, fetchMe, dashboardBase, fetchBillingStatus } from '../services/dashboardApi.js'
@@ -277,8 +276,6 @@ export default function PricingPage() {
           Know How the platform works, and connect your creasume profile
         </p>
       </section>
-
-      <TrialBanner className="relative z-10 mb-8 max-w-3xl" />
 
       {/* ============ COMPARISON TABLE ============ */}
       {/* On phones the 4-column matrix can't shrink to fit, so the table scrolls

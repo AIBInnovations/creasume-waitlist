@@ -20,7 +20,6 @@ import Pricing from './Pricing.jsx'
 import Application from './Application.jsx'
 import Faq, { FAQS_PLAIN } from './Faq.jsx'
 import '../App.css'
-import TrialBanner from '../components/TrialBanner.jsx'
 
 // Reusable Creasume × Meta white pill (security/trust badge).
 function MetaBadge() {
@@ -188,8 +187,6 @@ export default function LandingPage() {
         onLogout={loggedIn ? handleLogout : undefined}
         ctaVariant="gradient"
       />
-
-      <TrialBanner className="relative z-10 mt-4 max-w-3xl" />
 
       {/* ============ HERO ============ */}
       <section className="relative z-10 px-8 sm:px-12 md:px-20 lg:px-28 pt-6 pb-12 md:pt-20 md:pb-20">

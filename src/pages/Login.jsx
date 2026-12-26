@@ -3,7 +3,6 @@ import { registerAccount, loginAccount, loginWithGoogle, verifyPhoneWidget, capt
 import { loadMsg91Widget, widgetSendOtp, widgetVerifyOtp, widgetRetryOtp } from '../services/msg91Widget.js'
 import { goToPath } from '../router.js'
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx'
-import TrialBanner from '../components/TrialBanner.jsx'
 
 // Turn whatever the user typed into "country code + number, no +". Defaults to
 // India (91) when they enter a bare 10-digit number.
@@ -287,8 +286,6 @@ export default function Login() {
             <p className="text-center text-white/55 mb-8" style={{ fontFamily: FONT, fontSize: 14 }}>
               {isSignup ? 'Let’s get you started — create your CREASUME.' : 'Welcome back! Please enter your details.'}
             </p>
-
-            {isSignup && <TrialBanner cta={false} className="mb-6" />}
 
             {referred && isSignup && (
               <div
