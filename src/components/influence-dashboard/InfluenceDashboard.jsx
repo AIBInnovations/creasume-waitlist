@@ -13,6 +13,7 @@ import { goToPath } from '../../router.js'
 import EditProfileView from './EditProfileView.jsx'
 import ReferAndEarn from './ReferAndEarn.jsx'
 import UpgradeModal from './UpgradeModal.jsx'
+import { isAnnualPlan, hasAnnual, pickInterval, monthlyOf, savesVsMonthly } from '../../services/planPairs.js'
 import { OPEN_BILLING_EVENT } from './upgradePrompt.js'
 import SyncProgressBar from '../../shared/SyncProgressBar.jsx'
 import DashboardTour from './DashboardTour.jsx'
@@ -556,6 +557,7 @@ function PlatformsPanel({ creator }) {
 function BillingPanel() {
   const [status, setStatus] = useState(null)   // { plan, status, currentEnd }
   const [plans, setPlans] = useState([])
+  const [annual, setAnnual] = useState(false) // Monthly / Annual toggle
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
@@ -601,7 +603,12 @@ function BillingPanel() {
   const state = status?.status || 'inactive'
 
   // Upgrade targets = active PAID plans that aren't the current one.
-  const upgradeTargets = plans.filter((p) => p.pricePaise > 0 && p.slug !== current?.slug)
+  // One card per paid TIER (its monthly plan), swapped for the annual twin when
+  // Annual is on (services/planPairs.js). Never the plan they're already on.
+  const upgradeTargets = plans
+    .filter((p) => p.pricePaise > 0 && !isAnnualPlan(p))
+    .map((p) => pickInterval(plans, p, annual))
+    .filter((p) => p.slug !== current?.slug)
 
   // ---- Expiry / renewal ----
   // The plans are ONE-TIME: nothing auto-charges, so the plan EXPIRES rather than
@@ -623,10 +630,25 @@ function BillingPanel() {
   // PRO-RATED difference for the days that remain, and the expiry does NOT move.
   // Mirrors computePurchase() on the backend (the source of truth) — this is
   // purely so the button can show the real number before they click it.
+  // Pro-rating and free switch-downs only apply inside the SAME period (30-day ->
+  // 30-day, 365 -> 365), exactly like the backend. Across periods it's a normal
+  // full-price purchase that starts a fresh window.
+  const samePeriod = (p) => (p.durationDays || 0) === (current?.durationDays || 0)
   const isUpgradeTo = (p) =>
-    !isFree && isOneTime && daysLeft > 0 && p.pricePaise > (current?.pricePaise || 0)
+    !isFree && isOneTime && daysLeft > 0 && samePeriod(p) && p.pricePaise > (current?.pricePaise || 0)
   const isDowngradeTo = (p) =>
-    !isFree && isOneTime && daysLeft > 0 && p.pricePaise < (current?.pricePaise || 0)
+    !isFree && isOneTime && daysLeft > 0 && samePeriod(p) && p.pricePaise < (current?.pricePaise || 0)
+
+  // Small caption under a plan's price.
+  const periodLabel = (p) => {
+    if (p.billingType === 'recurring') return 'per month'
+    if (p.durationDays >= 360) {
+      const m = isAnnualPlan(p) ? monthlyOf(plans, p) : null
+      const save = m ? savesVsMonthly(m, p) : 0
+      return save > 0 ? `for 1 year · save ₹${save}` : 'for 1 year'
+    }
+    return `for ${p.durationDays} days`
+  }
 
   const proratedInr = (p) => {
     const dur = p.durationDays || 30
@@ -682,6 +704,18 @@ function BillingPanel() {
         `You still have ${daysLeft} days left on ${plan.name}.\n\n` +
         `Renewing now restarts your ${plan.durationDays || 30}-day window from today — ` +
         `those ${daysLeft} days will be lost.\n\nRenew anyway?`
+      )
+      if (!ok) return
+    }
+
+    // Switching to a different period (e.g. monthly -> annual) is a fresh
+    // full-price purchase: the new window starts today and the days left on the
+    // current plan are forfeited. Say so before taking their money.
+    if (!renew && !isFree && isOneTime && daysLeft > 3 && plan.slug !== current?.slug && !samePeriod(plan)) {
+      const win = plan.durationDays >= 360 ? '1-year' : `${plan.durationDays || 30}-day`
+      const ok = window.confirm(
+        `Switching to ${plan.name} starts a fresh ${win} window from today — the ${daysLeft} days ` +
+        `left on ${current?.name} will be lost.\n\nContinue?`
       )
       if (!ok) return
     }
@@ -873,6 +907,23 @@ function BillingPanel() {
             {isFree ? 'Upgrade your plan' : 'Other plans'}
           </h3>
 
+          {/* Monthly / Annual — only once at least one plan has an annual twin */}
+          {hasAnnual(plans) && (
+            <div className="mb-4 flex w-fit rounded-full p-1" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)' }}>
+              {['Monthly', 'Annual'].map((label, i) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setAnnual(i === 1)}
+                  className="px-5 py-1.5 rounded-full text-[13px] font-semibold transition-colors"
+                  style={{ fontFamily: FONT, color: (i === 1) === annual ? '#000' : 'rgba(255,255,255,0.65)', background: (i === 1) === annual ? '#fff' : 'transparent' }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Refer & Earn coupon */}
           <div className="rounded-2xl p-4 mb-4" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
             <label className="block text-white text-[13px] font-semibold mb-2" style={{ fontFamily: FONT }}>Have a referral code?</label>
@@ -940,7 +991,7 @@ function BillingPanel() {
                         ? `upgrade · ${daysLeft} days left`
                         : isDowngradeTo(p)
                           ? 'switch down'
-                          : p.billingType === 'recurring' ? 'per month' : `for ${p.durationDays} days`}
+                          : periodLabel(p)}
                     </div>
                   </div>
                 </div>

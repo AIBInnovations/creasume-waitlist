@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { popIn, popInParent } from '../motion-variants.js'
 import { useIsMobile } from '../shared/useIsMobile.js'
 import { isLoggedIn, fetchPlans, fetchBillingStatus } from '../services/dashboardApi.js'
+import { isAnnualPlan, pickInterval, savesVsMonthly } from '../services/planPairs.js'
 
 // Three tiers from the landing design. `monthly` is the headline price; `annual`
 // is the effective per-month price when billed yearly (a light discount). The
@@ -166,10 +167,9 @@ export default function Pricing({ onGetStarted }) {
           // Annual view: the paired "<slug>-annual" plan (admin creates it as an
           // annual plan named e.g. "Core Annual"); no pair -> the card stays monthly.
           const base = plan.slug ? dbPlans.find((p) => p.slug === plan.slug) : null
-          const annualDb = base && annual ? dbPlans.find((p) => p.slug === `${plan.slug}-annual`) : null
-          const db = annualDb || base
-          const useAnnual = !!annualDb
-          const save = useAnnual ? Math.max(0, base.priceInr * 12 - annualDb.priceInr) : 0
+          const db = base ? pickInterval(dbPlans, base, annual) : null
+          const useAnnual = !!db && isAnnualPlan(db)
+          const save = useAnnual ? savesVsMonthly(base, db) : 0
           const price = db ? db.priceInr : annual ? plan.annual : plan.monthly
           const off = db && eligible && db.billingType === 'one_time' ? offerPct : 0
           const now = Math.round(price * (100 - off)) / 100

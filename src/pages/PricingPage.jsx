@@ -4,6 +4,7 @@ import SiteNav from '../components/SiteNav.jsx'
 import FooterCard from '../components/FooterCard.jsx'
 import Seo from '../shared/Seo.jsx'
 import { goToPath } from '../router.js'
+import { isAnnualPlan, hasAnnual, pickInterval } from '../services/planPairs.js'
 import { isLoggedIn, fetchPlans, buyPlan, getStoredUsername, setStoredUsername, fetchMe, dashboardBase, fetchBillingStatus } from '../services/dashboardApi.js'
 
 // Standalone "Look at our Plans" pricing page. Renders the full feature
@@ -126,11 +127,14 @@ export default function PricingPage() {
   // Sticker + new-user price for a paid column (null for Free / not loaded yet).
   const fmt = (n) => n.toFixed(2).replace(/\.00$/, '')
   // Annual plans are separate DB plans paired to a column by slug: "<slug>-annual".
-  const annualPlanOf = (col, list = dbPlans) => list.find((p) => p.slug === `${col.slug}-annual`) || null
-  const anyAnnual = PLANS.some((c) => c.key !== 'free' && annualPlanOf(c))
-  const annualOn = (col) => annual && !!annualPlanOf(col)
-  // The DB plan this column currently stands for (annual twin when Annual is on).
-  const planOf = (col, list = dbPlans) => (annual && annualPlanOf(col, list)) || matchPlan(list, col)
+  // The DB plan this column stands for: its matched monthly plan, or that plan's
+  // annual twin when Annual is on (see services/planPairs.js).
+  const planOf = (col, list = dbPlans) => {
+    const m = matchPlan(list, col)
+    return m ? pickInterval(list, m, annual) : null
+  }
+  const anyAnnual = hasAnnual(dbPlans)
+  const annualOn = (col) => { const p = planOf(col); return !!p && isAnnualPlan(p) }
   const unitFor = (col) => (annualOn(col) ? '/Year' : col.unit)
   const priceFor = (col) => {
     if (col.key === 'free' || !offerPct || !eligible) return null
