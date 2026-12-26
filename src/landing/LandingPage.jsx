@@ -63,6 +63,18 @@ function Marquee({ children, duration = 22, className = '', reverse = false, rep
   )
 }
 
+function StatChip({ icon, label, value, className }) {
+  return (
+    <div className={`absolute flex items-center gap-3 rounded-2xl border border-white/30 bg-[#14142E]/70 backdrop-blur-md px-3 py-2 md:px-5 md:py-3 ${className}`}>
+      <svg viewBox="0 0 24 24" className="w-6 h-6 md:w-9 md:h-9 text-[#B9A6FF]" aria-hidden="true">{icon}</svg>
+      <div className="border-l border-white/30 pl-3 leading-tight" style={{ fontFamily: "'Outfit', sans-serif" }}>
+        <div className="text-[11px] md:text-sm text-white/80">{label}</div>
+        <div className="text-lg md:text-2xl font-bold">{value}</div>
+      </div>
+    </div>
+  )
+}
+
 export default function LandingPage() {
   const isMobile = useIsMobile()
 
@@ -164,7 +176,7 @@ export default function LandingPage() {
         alt=""
         aria-hidden="true"
         className="pointer-events-none select-none"
-        style={{ position: 'absolute', top: '-120px', right: '0px', width: '85%', height: '1800px', zIndex: 0, opacity: 0.85, clipPath: 'inset(25% 0 0 0)' }}
+        style={{ position: 'absolute', top: '-380px', right: '-25%', width: '85%', height: '1800px', zIndex: 0, opacity: 0.85, clipPath: 'inset(40% 0 0 0)' }}
       />
 
       {/* ============ NAVIGATION ============ */}
@@ -189,24 +201,14 @@ export default function LandingPage() {
       />
 
       {/* ============ HERO ============ */}
-      <section className="relative z-10 px-8 sm:px-12 md:px-20 lg:px-28 pt-6 pb-12 md:pt-20 md:pb-20">
+      <section className="relative z-10 px-8 sm:px-12 md:px-20 lg:px-28 pt-6 pb-12 md:pt-20 md:pb-20 lg:pt-6 lg:pb-6">
        <div className="w-full max-w-[1280px] mx-auto">
         <motion.div
-          className="flex flex-nowrap items-center gap-1.5 sm:gap-9 mb-12 md:mb-10"
+          className="flex flex-nowrap items-center gap-1.5 sm:gap-9 mb-12 md:mb-10 lg:mb-6"
           initial="hidden"
           animate="show"
           variants={{ hidden: {}, show: { transition: { staggerChildren: 0.15 } } }}
         >
-          <motion.div
-            variants={outlineDraw}
-            className="shine-border shine-animate-mobile cursor-pointer inline-flex items-center justify-center rounded-full backdrop-blur-sm shrink px-2.5 sm:px-6 h-[34px] sm:h-[40px]"
-            style={{ backgroundColor: 'rgba(125, 113, 201, 0.09)' }}
-          >
-            <span className="whitespace-nowrap" style={{ fontFamily: "'Gelion', 'Outfit', sans-serif", color: '#FFFFFF', letterSpacing: '0.04em', lineHeight: '0.976', fontSize: 'clamp(6px, 2.0vw, 15.68px)', fontWeight: 300 }}>
-              VERIFIED CREATOR IDENTITY PLATFORM
-            </span>
-          </motion.div>
-
           <motion.div
             variants={outlineDraw}
             className="shine-border shine-border--tint shine-animate-mobile inline-flex items-center justify-center shrink-0 gap-2 sm:gap-3 rounded-full bg-white px-3 sm:px-0 h-[30px] sm:h-[35.46px] w-auto sm:w-[244.95px]"
@@ -232,21 +234,20 @@ export default function LandingPage() {
           </motion.div>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1.7fr_1fr] gap-10 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-10 items-center">
           <motion.div className="relative" initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}>
             <motion.h1
               className="mb-6 relative z-10 whitespace-normal md:whitespace-nowrap"
               variants={fadeUp}
-              style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 600, fontSize: 'clamp(52px, 13vw, 102.329px)', lineHeight: '97.63%', width: '747px', maxWidth: '100%' }}
+              style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 600, fontSize: 'clamp(52px, min(13vw, 11.5vh), 102.329px)', lineHeight: '97.63%', width: '747px', maxWidth: '100%' }}
             >
               Your Influence<br />
-              <span style={{ color: '#6068DC' }}>Structured &</span><br />
-              <span className="gradient-text">Verified.</span>
+              <span style={{ color: '#9D97F5' }}>Structured &<br />Verified.</span>
             </motion.h1>
             <motion.p variants={fadeUp} className="text-white font-semibold text-2xl md:text-3xl mb-3 relative z-10" style={{ fontFamily: "'Outfit', sans-serif" }}>
               Ditch the outdated PDFs.
             </motion.p>
-            <motion.p variants={fadeUp} className="text-white/80 text-lg md:text-xl max-w-xl mb-12 md:mb-10 leading-snug relative z-10" style={{ fontFamily: "'Gelion', sans-serif" }}>
+            <motion.p variants={fadeUp} className="text-white/80 text-lg md:text-xl max-w-xl mb-12 md:mb-10 lg:mb-7 leading-snug relative z-10" style={{ fontFamily: "'Gelion', sans-serif" }}>
               Turn your live social analytics into a dynamic professional identity with Creasume in minutes.
             </motion.p>
             <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:flex-nowrap gap-6 sm:gap-8 relative z-10">
@@ -256,7 +257,7 @@ export default function LandingPage() {
                 className="hover-shine no-underline cursor-pointer rounded-full flex items-center justify-center shrink-0 whitespace-nowrap w-full sm:w-[260px]"
                 whileHover={{ scale: 1.05 }}
                 transition={{ duration: 0.2, ease: 'easeInOut' }}
-                style={{ height: '59px', fontWeight: 600, fontSize: 'clamp(16px, 4.5vw, 22px)', fontFamily: "'Gelion', 'Outfit', sans-serif", background: 'linear-gradient(180deg, #5D65DC 0%, #9CA2E1 100%)', color: '#0B0B27' }}
+                style={{ height: '59px', fontWeight: 600, fontSize: 'clamp(16px, 4.5vw, 22px)', fontFamily: "'Gelion', 'Outfit', sans-serif", background: '#9D97F5', color: '#0B0B27' }}
               >
                 {primaryLabel}
               </motion.a>
@@ -273,54 +274,22 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
 
-          {/* Hero live-demo card (reused from the waitlist hero) */}
-          <div className="relative flex justify-center lg:justify-end mt-2 lg:mt-0 lg:-translate-y-[50px]">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="w-full"
-              style={{ maxWidth: '480px' }}
-            >
-             {/* "Check out a live demo here ↓" — same as the waitlist page. */}
-             <p
-               className="text-center mb-4 text-sm md:text-base font-medium tracking-wide"
-               style={{ fontFamily: "'Outfit', sans-serif", color: 'rgba(255,255,255,0.72)' }}
-             >
-               Check out a live demo{' '}
-               <span
-                 style={{
-                   fontWeight: 700,
-                   background: 'linear-gradient(90deg, #A35CE1 0%, #C04DCC 50%, #E731A2 100%)',
-                   WebkitBackgroundClip: 'text',
-                   backgroundClip: 'text',
-                   WebkitTextFillColor: 'transparent',
-                   color: 'transparent',
-                 }}
-               >
-                 here
-               </span>
-               <span style={{ color: '#E731A2' }}> ↓</span>
-             </p>
-             <div className="shine-border rounded-xl overflow-hidden">
-              <div className="flex items-center gap-3 px-4 rounded-t-xl" style={{ height: '40px', backgroundColor: '#181B4A', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                <span className="flex items-center gap-2 shrink-0">
-                  <span className="block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#28C840' }} />
-                  <span className="block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#FEBC2E' }} />
-                  <span className="block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: '#FF5F57' }} />
-                </span>
-                <div className="flex items-center justify-center gap-2 ml-2 md:ml-20 mr-auto px-4 rounded-full" style={{ height: '24px', backgroundColor: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.1)' }}>
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" className="shrink-0">
-                    <rect x="5" y="11" width="14" height="9" rx="2" fill="#9CA2E1" />
-                    <path d="M8 11V8a4 4 0 018 0v3" stroke="#9CA2E1" strokeWidth="2" fill="none" />
-                  </svg>
-                  <span className="text-white/85 text-[12px] font-medium whitespace-nowrap" style={{ fontFamily: "'Outfit', sans-serif" }}>creasume.com/connect</span>
-                </div>
-              </div>
-              <LiveDemoCard />
-             </div>
-            </motion.div>
+          {/* Hero portrait with floating stat chips (sample numbers) */}
+          <div className="relative w-full max-w-[640px] mx-auto aspect-square lg:w-[min(100%,calc(100svh-230px))] lg:mr-0">
+            <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(closest-side, rgba(70,72,160,0.45), transparent)' }} />
+            <img src="/hero-creator.webp" alt="Creator silhouette" width="1100" height="1100" fetchPriority="high"
+              className="relative w-full h-full object-contain select-none pointer-events-none p-[11%] pb-0 lg:p-0"
+              style={{ maskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)' }} />
+            <StatChip className="top-[10%] right-0 lg:-right-[3%]" label="Followers" value="48.2K"
+              icon={<path d="M16 11a3 3 0 100-6 3 3 0 000 6zM8 11a3 3 0 100-6 3 3 0 000 6zm0 2c-2.700 0-6 1.300-6 4v2h12v-2c0-2.700-3.300-4-6-4zm8 0c-.400 0-.900 0-1.400.100 1.400 1 2.400 2.200 2.400 3.900v2h5v-2c0-2.700-3.300-4-6-4z" fill="currentColor" />} />
+            <StatChip className="top-[54%] left-0 lg:-left-[14%]" label="Engagement" value="6.4%"
+              icon={<path d="M3 17l6-6 4 4 8-8m-6 0h6v6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />} />
+            <StatChip className="top-[70%] right-0 lg:-right-[3%]" label="Reel views" value="112K"
+              icon={<path d="M4 4h16a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1zm-1 5h18M8 4l3 5m3-5l3 5m-7 3v5l4-2.500z" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinejoin="round" />} />
+            <span className="animate-pulse motion-reduce:animate-none absolute top-[calc(10%+92px)] right-0 lg:-right-[3%] inline-flex items-center gap-2 rounded-full border border-white/40 bg-[#0B0B1F]/80 px-3 py-1 text-xs md:text-sm font-semibold">
+              @yourhandle
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1D9BF0" /><path d="M7 12.500l3.200 3.200L17 9" fill="none" stroke="#fff" strokeWidth="2.500" /></svg>
+            </span>
           </div>
         </div>
        </div>
@@ -389,6 +358,54 @@ export default function LandingPage() {
       <div id="testimonial" className="scroll-mt-24">
         <Testimonials items={landing.creators} />
       </div>
+
+      {/* ============ LIVE DEMO ============ */}
+      <section className="relative z-10 overflow-hidden px-8 sm:px-12 md:px-20 lg:px-28 py-10 md:py-16">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-10 lg:gap-16 items-center">
+          <div style={{ fontFamily: "'Outfit', sans-serif" }}>
+            <p className="text-base md:text-lg font-semibold tracking-[0.18em] uppercase text-[#9EA5E2] mb-4">Check out a live demo</p>
+            <h2 className="text-5xl md:text-6xl font-bold leading-tight mb-8">
+              One link.<br />Real metrics.<br /><span style={{ color: '#9EA5E2' }}>Verified.</span>
+            </h2>
+            <ul className="space-y-5">
+              {[
+                { title: 'Verified accounts', desc: 'Confirm real identity with Instagram.', icon: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.5 2.5 4.5-5" /></> },
+                { title: 'Live insights', desc: 'Pull real-time, verified performance.', icon: <path d="M5 20v-6M12 20V4M19 20v-10" /> },
+                { title: 'One shareable link', desc: 'Your dynamic media kit, always up to date.', icon: <path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7" /> },
+              ].map((f) => (
+                <li key={f.title} className="flex items-start gap-4">
+                  <svg aria-hidden="true" className="shrink-0 mt-0.5" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9EA5E2" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{f.icon}</svg>
+                  <div>
+                    <p className="text-lg md:text-xl font-semibold">{f.title}</p>
+                    <p className="text-base md:text-lg text-white/65">{f.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="relative w-full max-w-[480px] mx-auto">
+            {/* Two faint diagonal strips behind the card */}
+            {['35%', '55%'].map((top) => (
+              <div key={top} aria-hidden="true" className="absolute -z-10 left-1/2 -translate-x-1/2 w-[1000px] h-5 rotate-[40deg] pointer-events-none bg-gradient-to-r from-transparent via-[#9EA5E2]/30 to-transparent" style={{ top }} />
+            ))}
+            <div className="shine-border rounded-xl overflow-hidden">
+              {/* Browser chrome bar above the card */}
+              <div className="flex items-center gap-3 px-4 h-10 bg-[#181B4A] border-b border-white/10">
+                <span className="flex items-center gap-2 shrink-0">
+                  {['#28C840', '#FEBC2E', '#FF5F57'].map((c) => (
+                    <span key={c} className="block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c }} />
+                  ))}
+                </span>
+                <span className="mx-auto px-4 h-6 flex items-center rounded-full bg-black/35 border border-white/10 text-white/85 text-[12px] font-medium whitespace-nowrap">
+                  creasume.com/connect
+                </span>
+              </div>
+              <LiveDemoCard />
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ============ CONSENT BADGE ============ */}
       <section className="relative z-10 px-8 sm:px-12 md:px-20 lg:px-28 py-10 md:py-16 text-center">
