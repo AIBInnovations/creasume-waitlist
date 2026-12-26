@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import SiteNav from '../components/SiteNav.jsx'
 import FooterCard from '../components/FooterCard.jsx'
+import TrialBanner from '../components/TrialBanner.jsx'
 import Seo from '../shared/Seo.jsx'
 import { goToPath } from '../router.js'
-import { isLoggedIn, fetchPlans, buyPlan, getStoredUsername, setStoredUsername, fetchMe, dashboardBase } from '../services/dashboardApi.js'
+import { isLoggedIn, fetchPlans, buyPlan, getStoredUsername, setStoredUsername, fetchMe, dashboardBase, fetchBillingStatus } from '../services/dashboardApi.js'
 
 // Standalone "Look at our Plans" pricing page. Renders the full feature
 // comparison matrix (three tiers × many rows, grouped into sections) from the
@@ -19,8 +20,8 @@ const PLANS = [
   // Matching on the displayed price string was brittle — if the copy ever drifts
   // from the DB price, no plan matches and checkout can't start. The slug is stable.
   { key: 'free', slug: 'free', name: 'Free', price: '0', unit: '/Lifetime', highlight: false },
-  { key: 'pro', slug: 'starter', name: '₹299', unit: '/Month', highlight: false },
-  { key: 'premium', slug: 'core', name: '₹499', unit: '/Month', highlight: false },
+  { key: 'pro', slug: 'starter', name: '₹499', unit: '/Month', highlight: false },
+  { key: 'premium', slug: 'core', name: '₹832', unit: '/Month', highlight: false },
 ]
 
 // Feature matrix. Each row has the label and a value per plan in [free, pro,
@@ -113,10 +114,23 @@ export default function PricingPage() {
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState('')
   const loggedIn = isLoggedIn()
+  const [offerPct, setOfferPct] = useState(0)     // new-user % off, from /billing/plans
+  const [eligible, setEligible] = useState(true)  // logged-out visitors count as new
 
   useEffect(() => {
-    fetchPlans().then((r) => setDbPlans(r.plans || [])).catch(() => {})
-  }, [])
+    fetchPlans().then((r) => { setDbPlans(r.plans || []); setOfferPct(r.newUserDiscountPercent || 0) }).catch(() => {})
+    // Someone who has already paid isn't a "new user" — hide the offer for them.
+    if (loggedIn) fetchBillingStatus().then((d) => setEligible(d.newUserEligible !== false)).catch(() => {})
+  }, [loggedIn])
+
+  // Sticker + new-user price for a paid column (null for Free / not loaded yet).
+  const fmt = (n) => n.toFixed(2).replace(/\.00$/, '')
+  const priceFor = (col) => {
+    if (col.key === 'free' || !offerPct || !eligible) return null
+    const p = matchPlan(dbPlans, col)
+    if (!p || p.billingType !== 'one_time' || !p.priceInr) return null
+    return { list: p.priceInr, now: Math.round(p.priceInr * (100 - offerPct)) / 100 }
+  }
 
   // Match a pricing column to a real DB plan: by slug first (stable), then by
   // the displayed price as a fallback if the slugs were ever renamed.
@@ -248,6 +262,8 @@ export default function PricingPage() {
         </p>
       </section>
 
+      <TrialBanner className="relative z-10 mb-8 max-w-3xl" />
+
       {/* ============ COMPARISON TABLE ============ */}
       {/* On phones the 4-column matrix can't shrink to fit, so the table scrolls
           horizontally inside this wrapper (min-width keeps the columns readable)
@@ -269,9 +285,9 @@ export default function PricingPage() {
                 <span className="text-white font-semibold text-base sm:text-3xl" style={{ fontFamily: FONT }}>
                   Compare plans
                 </span>
-                <span className="shrink-0 whitespace-nowrap px-2 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[13px] font-semibold text-white" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.22)' }}>
-                  40% Off
-                </span>
+                {offerPct > 0 && eligible && <span className="shrink-0 whitespace-nowrap px-2 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[13px] font-semibold text-white" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.22)' }}>
+                  {offerPct}% Off
+                </span>}
               </div>
               <p className="mt-2 sm:mt-3 text-white text-[11px] sm:text-[15px] leading-snug hidden sm:block" style={{ fontFamily: FONT }}>
                 Choose your workspace plan according to your organisational plan
@@ -285,8 +301,13 @@ export default function PricingPage() {
                 style={{ background: plan.highlight ? 'rgba(34,39,114,0.18)' : 'transparent' }}
               >
                 <div className="flex items-baseline justify-center gap-0.5 sm:gap-1 flex-wrap">
+                  {priceFor(plan) && (
+                    <span className="text-white/45 line-through text-[11px] sm:text-[18px]" style={{ fontFamily: FONT }}>
+                      ₹{fmt(priceFor(plan).list)}
+                    </span>
+                  )}
                   <span className="text-white font-bold" style={{ fontFamily: FONT, fontSize: 'clamp(15px, 4vw, 34px)' }}>
-                    {plan.name}
+                    {priceFor(plan) ? `₹${fmt(priceFor(plan).now)}` : plan.name}
                   </span>
                   <span className="text-white/55 text-[9px] sm:text-[13px]">{plan.unit}</span>
                 </div>

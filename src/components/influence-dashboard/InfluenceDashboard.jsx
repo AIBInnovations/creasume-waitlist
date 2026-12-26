@@ -16,6 +16,7 @@ import UpgradeModal from './UpgradeModal.jsx'
 import { OPEN_BILLING_EVENT } from './upgradePrompt.js'
 import SyncProgressBar from '../../shared/SyncProgressBar.jsx'
 import DashboardTour from './DashboardTour.jsx'
+import TrialBanner from '../TrialBanner.jsx'
 import {
   fetchPublic,
   fetchMe,
@@ -583,12 +584,13 @@ function BillingPanel() {
   // than Date.now() in the render body, so rendering stays pure (calling an
   // impure clock during render gives unstable results across re-renders).
   const [loadedAt, setLoadedAt] = useState(0)
+  const [offerPct, setOfferPct] = useState(0) // new-user % off from /billing/plans
 
   const load = () => {
     Promise.all([fetchBillingStatus().catch(() => null), fetchPlans().catch(() => null)])
       .then(([s, p]) => {
         if (s) setStatus(s)
-        if (p) setPlans(p.plans || [])
+        if (p) { setPlans(p.plans || []); setOfferPct(p.newUserDiscountPercent || 0) }
         setLoadedAt(Date.now())
       })
   }
@@ -638,12 +640,20 @@ function BillingPanel() {
 
   // Coupon applies to the amount ACTUALLY charged — i.e. the pro-rated difference
   // on an upgrade, not the plan's sticker price. null = no coupon.
+  // The new-user offer (from /billing/plans; only while /billing/status says they
+  // haven't paid yet, and never on a pro-rated upgrade) competes with the coupon —
+  // best of the two, never stacked. Mirrors the backend /billing/checkout, which
+  // rounds to PAISE, so the button shows exactly what Razorpay will charge.
   const discountedInr = (p) => {
-    if (!couponInfo?.valid || p.billingType !== 'one_time') return null
-    return Math.max(1, Math.round((baseInr(p) * (100 - couponInfo.discountPercent)) / 100))
+    if (p.billingType !== 'one_time') return null
+    const newUserPct = status?.newUserEligible && !isUpgradeTo(p) ? offerPct : 0
+    const pct = Math.max(couponInfo?.valid ? couponInfo.discountPercent : 0, newUserPct)
+    if (!pct) return null
+    return Math.max(1, Math.round(baseInr(p) * (100 - pct)) / 100)
   }
   // Final amount the creator pays for plan p.
   const payInr = (p) => discountedInr(p) ?? baseInr(p)
+  const inr = (n) => (Number.isInteger(n) ? n : n.toFixed(2)) // 179.4 → "179.40"
 
   // Switch DOWN a tier. No charge (they already paid more) and no refund; the
   // expiry is unchanged and the higher-tier features stop showing immediately.
@@ -791,7 +801,7 @@ function BillingPanel() {
               >
                 {busy === currentFull.id
                   ? 'Processing…'
-                  : `Renew — ₹${discountedInr(currentFull) ?? currentFull.priceInr}`}
+                  : `Renew — ₹${inr(payInr(currentFull))}`}
               </button>
             )}
             {/* Cancel. Recurring → stops the next charge, access runs to period
@@ -835,7 +845,7 @@ function BillingPanel() {
               className="rounded-xl px-5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-transform hover:scale-[1.02] disabled:opacity-60"
               style={{ fontFamily: FONT, color: '#0B0B27', background: 'linear-gradient(180deg, #C9C4F0 0%, #A79FE6 100%)' }}
             >
-              {busy === currentFull.id ? 'Processing…' : `Renew — ₹${discountedInr(currentFull) ?? currentFull.priceInr}`}
+              {busy === currentFull.id ? 'Processing…' : `Renew — ₹${inr(payInr(currentFull))}`}
             </button>
           )}
         </div>
@@ -915,12 +925,12 @@ function BillingPanel() {
                     {isUpgradeTo(p) ? (
                       <div className="flex items-baseline gap-1.5 justify-end">
                         <span className="text-white/40 text-base line-through" style={{ fontFamily: FONT }}>₹{p.priceInr}</span>
-                        <span className="text-white font-bold text-2xl leading-none" style={{ fontFamily: FONT, color: '#4DE0B0' }}>₹{payInr(p)}</span>
+                        <span className="text-white font-bold text-2xl leading-none" style={{ fontFamily: FONT, color: '#4DE0B0' }}>₹{inr(payInr(p))}</span>
                       </div>
                     ) : discountedInr(p) != null ? (
                       <div className="flex items-baseline gap-1.5 justify-end">
                         <span className="text-white/40 text-base line-through" style={{ fontFamily: FONT }}>₹{p.priceInr}</span>
-                        <span className="text-white font-bold text-2xl leading-none" style={{ fontFamily: FONT, color: '#4DE0B0' }}>₹{payInr(p)}</span>
+                        <span className="text-white font-bold text-2xl leading-none" style={{ fontFamily: FONT, color: '#4DE0B0' }}>₹{inr(payInr(p))}</span>
                       </div>
                     ) : (
                       <div className="text-white font-bold text-2xl leading-none" style={{ fontFamily: FONT }}>₹{p.priceInr}</div>
@@ -985,8 +995,8 @@ function BillingPanel() {
                     {busy === p.id
                       ? 'Processing…'
                       : isUpgradeTo(p)
-                        ? `Upgrade to ${p.name} — ₹${payInr(p)}`
-                        : `Get ${p.name} — ₹${payInr(p)}`}
+                        ? `Upgrade to ${p.name} — ₹${inr(payInr(p))}`
+                        : `Get ${p.name} — ₹${inr(payInr(p))}`}
                   </button>
                 )}
               </div>
@@ -1618,6 +1628,7 @@ export default function InfluenceDashboard({ username }) {
 
         {/* ===== Main ===== */}
         <main className="flex-1 min-w-0">
+          <TrialBanner mode="dashboard" className="m-3 sm:m-4" />
           {/* Mobile top bar — the sidebar is hidden on phones, so nav + auth live
               here. Logo on the left, hamburger opens the menu. */}
           <div
