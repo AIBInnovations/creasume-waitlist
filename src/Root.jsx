@@ -1,3 +1,4 @@
+import TrialPopup from './components/TrialPopup.jsx'
 import { useEffect, lazy, Suspense } from 'react'
 import Lenis from 'lenis'
 import { useRoute } from './router.js'
@@ -132,7 +133,12 @@ function Root() {
   // `/influence/...` card never flashes.
   if (legacyInfluence) return <div className="min-h-screen bg-black" />
 
-  return <Suspense fallback={<RouteFallback />}>{pickRoute(route)}</Suspense>
+  return (
+    <>
+      <Suspense fallback={<RouteFallback />}>{pickRoute(route)}</Suspense>
+      <TrialPopup route={route} />
+    </>
+  )
 }
 
 // Resolve a route string to its (lazy) page element. Kept out of the component
