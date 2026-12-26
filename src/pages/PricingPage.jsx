@@ -115,7 +115,6 @@ export default function PricingPage() {
   const loggedIn = isLoggedIn()
   const [offerPct, setOfferPct] = useState(0)     // new-user % off, from /billing/plans
   const [eligible, setEligible] = useState(true)  // logged-out visitors count as new
-  const [annual, setAnnual] = useState(false)        // Monthly / Annual toggle
 
   useEffect(() => {
     fetchPlans().then((r) => { setDbPlans(r.plans || []); setOfferPct(r.newUserDiscountPercent || 0) }).catch(() => {})
@@ -125,17 +124,11 @@ export default function PricingPage() {
 
   // Sticker + new-user price for a paid column (null for Free / not loaded yet).
   const fmt = (n) => n.toFixed(2).replace(/\.00$/, '')
-  // Annual is offered only on one-time plans that admin gave a yearly price.
-  const hasAnnual = (p) => !!(p && p.billingType === 'one_time' && p.annualPriceInr > 0)
-  const annualOn = (col) => annual && hasAnnual(matchPlan(dbPlans, col))
-  const anyAnnual = dbPlans.some(hasAnnual)
-  const unitFor = (col) => (annualOn(col) ? '/Year' : col.unit)
   const priceFor = (col) => {
     if (col.key === 'free' || !offerPct || !eligible) return null
     const p = matchPlan(dbPlans, col)
     if (!p || p.billingType !== 'one_time' || !p.priceInr) return null
-    const list = annualOn(col) ? p.annualPriceInr : p.priceInr
-    return { list, now: Math.round(list * (100 - offerPct)) / 100 }
+    return { list: p.priceInr, now: Math.round(p.priceInr * (100 - offerPct)) / 100 }
   }
 
   // Headline price for a column. Comes from the DB plan (so an admin price edit
@@ -143,7 +136,6 @@ export default function PricingPage() {
   // load, or if no DB plan matches.
   const sticker = (col) => {
     const p = matchPlan(dbPlans, col)
-    if (annualOn(col)) return `₹${fmt(p.annualPriceInr)}`
     return p && p.priceInr > 0 ? `₹${fmt(p.priceInr)}` : col.name
   }
 
@@ -203,7 +195,7 @@ export default function PricingPage() {
       if (!plan) throw new Error('That plan isn’t available to buy right now.')
       if (plan.pricePaise === 0) { goDashboard(); return }
 
-      const result = await buyPlan(plan.id, '', annualOn(col) ? 'annual' : 'monthly')
+      const result = await buyPlan(plan.id)
       // /billing/verify applied it already; the webhook is the backstop.
       setNotice(
         result && result.applied
@@ -282,21 +274,6 @@ export default function PricingPage() {
           horizontally inside this wrapper (min-width keeps the columns readable)
           instead of being clipped by the page's overflow-x-clip. */}
       <section id="pricing" className="relative z-10 px-3 sm:px-8 md:px-16 lg:px-24 pb-20">
-        {anyAnnual && (
-          <div className="mx-auto mb-6 flex w-fit rounded-full p-1" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)' }}>
-            {['Monthly', 'Annual'].map((label, i) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setAnnual(i === 1)}
-                className="px-5 py-1.5 rounded-full text-sm font-medium transition-colors"
-                style={{ fontFamily: FONT, color: (i === 1) === annual ? '#000' : 'rgba(255,255,255,0.65)', background: (i === 1) === annual ? '#fff' : 'transparent' }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
         <div className="mx-auto max-w-6xl overflow-x-auto demo-scroll rounded-2xl">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -337,7 +314,7 @@ export default function PricingPage() {
                   <span className="text-white font-bold" style={{ fontFamily: FONT, fontSize: 'clamp(15px, 4vw, 34px)' }}>
                     {priceFor(plan) ? `₹${fmt(priceFor(plan).now)}` : sticker(plan)}
                   </span>
-                  <span className="text-white/55 text-[9px] sm:text-[13px]">{unitFor(plan)}</span>
+                  <span className="text-white/55 text-[9px] sm:text-[13px]">{plan.unit}</span>
                 </div>
                 <button
                   type="button"
