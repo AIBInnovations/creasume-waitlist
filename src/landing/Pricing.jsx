@@ -163,7 +163,13 @@ export default function Pricing({ onGetStarted }) {
         className="no-scrollbar flex md:grid md:grid-cols-3 gap-6 max-w-5xl relative z-10 overflow-x-auto md:overflow-visible snap-x snap-mandatory py-4 md:py-0 px-4 -mx-8 sm:mx-auto md:px-0"
       >
         {cards.map((plan, ci) => {
-          const db = plan.slug ? dbPlans.find((p) => p.slug === plan.slug) : null
+          // Annual view: the paired "<slug>-annual" plan (admin creates it as an
+          // annual plan named e.g. "Core Annual"); no pair -> the card stays monthly.
+          const base = plan.slug ? dbPlans.find((p) => p.slug === plan.slug) : null
+          const annualDb = base && annual ? dbPlans.find((p) => p.slug === `${plan.slug}-annual`) : null
+          const db = annualDb || base
+          const useAnnual = !!annualDb
+          const save = useAnnual ? Math.max(0, base.priceInr * 12 - annualDb.priceInr) : 0
           const price = db ? db.priceInr : annual ? plan.annual : plan.monthly
           const off = db && eligible && db.billingType === 'one_time' ? offerPct : 0
           const now = Math.round(price * (100 - off)) / 100
@@ -211,9 +217,13 @@ export default function Pricing({ onGetStarted }) {
                 <span className="text-white font-bold" style={{ fontFamily: "'Outfit', sans-serif", fontSize: '40px', lineHeight: 1 }}>
                   ₹{off > 0 ? fmt(now) : price}
                 </span>
-                <span className="text-white/55 text-sm mb-1">{plan.note}</span>
+                <span className="text-white/55 text-sm mb-1">{useAnnual ? '/year • one payment' : plan.note}</span>
               </div>
-              {off > 0 && <p className="-mt-4 mb-5 text-xs font-semibold text-green-400">{off}% off for new users</p>}
+              {(off > 0 || save > 0) && (
+                <p className="-mt-4 mb-5 text-xs font-semibold text-green-400">
+                  {[off > 0 && `${off}% off for new users`, save > 0 && `Save ₹${fmt(save)} vs monthly`].filter(Boolean).join(' · ')}
+                </p>
+              )}
 
               <button
                 type="button"
