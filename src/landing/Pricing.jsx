@@ -164,7 +164,11 @@ export default function Pricing({ onGetStarted }) {
       >
         {cards.map((plan, ci) => {
           const db = plan.slug ? dbPlans.find((p) => p.slug === plan.slug) : null
-          const price = db ? db.priceInr : annual ? plan.annual : plan.monthly
+          // Annual view: the plan's real yearly price, when admin has set one
+          // (one-time plans only). Otherwise the card keeps showing monthly.
+          const useAnnual = !!(annual && db && db.billingType === 'one_time' && db.annualPriceInr > 0)
+          const save = useAnnual ? Math.max(0, db.priceInr * 12 - db.annualPriceInr) : 0
+          const price = db ? (useAnnual ? db.annualPriceInr : db.priceInr) : annual ? plan.annual : plan.monthly
           const off = db && eligible && db.billingType === 'one_time' ? offerPct : 0
           const now = Math.round(price * (100 - off)) / 100
           return (
@@ -211,9 +215,13 @@ export default function Pricing({ onGetStarted }) {
                 <span className="text-white font-bold" style={{ fontFamily: "'Outfit', sans-serif", fontSize: '40px', lineHeight: 1 }}>
                   ₹{off > 0 ? fmt(now) : price}
                 </span>
-                <span className="text-white/55 text-sm mb-1">{plan.note}</span>
+                <span className="text-white/55 text-sm mb-1">{useAnnual ? '/year • one payment' : plan.note}</span>
               </div>
-              {off > 0 && <p className="-mt-4 mb-5 text-xs font-semibold text-green-400">{off}% off for new users</p>}
+              {(off > 0 || save > 0) && (
+                <p className="-mt-4 mb-5 text-xs font-semibold text-green-400">
+                  {[off > 0 && `${off}% off for new users`, save > 0 && `Save ₹${fmt(save)} vs monthly`].filter(Boolean).join(' · ')}
+                </p>
+              )}
 
               <button
                 type="button"

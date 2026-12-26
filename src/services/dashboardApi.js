@@ -321,14 +321,14 @@ function loadRazorpay() {
 
 // Buy a plan: create the checkout on the backend, open Razorpay (order OR
 // subscription), verify. Resolves { plan, status } on success.
-export async function buyPlan(planId, referralCode = '') {
+export async function buyPlan(planId, referralCode = '', interval = 'monthly') {
   await loadRazorpay()
-  const res = await dapi.post('/billing/checkout', { planId, referralCode })
+  const res = await dapi.post('/billing/checkout', { planId, referralCode, interval })
   return new Promise((resolve, reject) => {
     const common = {
       key: res.keyId,
       name: 'Creasume',
-      description: `${res.plan.name} — ₹${res.plan.priceInr}`,
+      description: res.interval === 'annual' ? `${res.plan.name} — 1 year` : `${res.plan.name} — ₹${res.plan.priceInr}`,
       prefill: res.prefill || {},
       theme: { color: '#7C5CFF' },
       // On success, confirm the payment with our backend right away so the plan
