@@ -29,7 +29,7 @@ export default function TrialBanner({ mode = 'public', cta = true, className = '
     const t = info.trial || {}
     const daysLeft = info.currentEnd ? Math.max(1, Math.ceil((new Date(info.currentEnd) - info.loadedAt) / 86400000)) : null
     if (t.active) {
-      text = `🎁 You're on your free Premium month${daysLeft ? ` — ${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : ''}. Renew before it ends to keep Premium (40% off your first paid month).`
+      text = `You're on your free Premium month${daysLeft ? ` — ${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : ''}. Renew before it ends to keep Premium (40% off your first paid month).`
       button = 'Renew with 40% off'
     } else if (t.ended) {
       text = 'Your free Premium month has ended and you’re back on the Free plan. Get Premium again with 40% off your first paid month.'
@@ -38,7 +38,7 @@ export default function TrialBanner({ mode = 'public', cta = true, className = '
     onClick = openBilling
   } else {
     if (!(info.newUserTrialDays > 0)) return null
-    text = `🎁 New here? Get ${info.newUserTrialDays === 30 ? '1 month' : `${info.newUserTrialDays} days`} of Premium free. No card needed.`
+    text = `New here? Get ${info.newUserTrialDays === 30 ? '1 month' : `${info.newUserTrialDays} days`} of Premium free. No card needed.`
     if (cta) { button = 'Claim free month'; onClick = () => goToPath('/signup') }
   }
 
