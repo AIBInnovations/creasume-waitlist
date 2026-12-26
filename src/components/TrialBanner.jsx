@@ -38,7 +38,7 @@ export default function TrialBanner({ mode = 'public', cta = true, className = '
     onClick = openBilling
   } else {
     if (!(info.newUserTrialDays > 0)) return null
-    text = `🎁 New here? Get ${info.newUserTrialDays === 30 ? '1 month' : `${info.newUserTrialDays} days`} of Premium free — no card needed. Then ${info.newUserDiscountPercent || 40}% off your first paid plan.`
+    text = `🎁 New here? Get ${info.newUserTrialDays === 30 ? '1 month' : `${info.newUserTrialDays} days`} of Premium free. No card needed.`
     if (cta) { button = 'Claim free month'; onClick = () => goToPath('/signup') }
   }
 
