@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { popIn, popInParent } from '../motion-variants.js'
 import { useIsMobile } from '../shared/useIsMobile.js'
 import { isLoggedIn, fetchPlans, fetchBillingStatus } from '../services/dashboardApi.js'
-import { isAnnualPlan, pickInterval, savesVsMonthly } from '../services/planPairs.js'
+import { isAnnualPlan, hasAnnual, pickInterval, savesVsMonthly, newUserPrice } from '../services/planPairs.js'
 
 // Three tiers from the landing design. `monthly` is the headline price; `annual`
 // is the effective per-month price when billed yearly (a light discount). The
@@ -113,7 +113,9 @@ export default function Pricing({ onGetStarted }) {
       <div className="text-center mb-10 md:mb-14 relative z-10">
         <h2 className="text-4xl md:text-5xl font-semibold mb-8">Simple pricing. No surprises.</h2>
 
-        {/* Monthly / Annual toggle — frosted glass */}
+        {/* Monthly / Annual toggle — frosted glass. Hidden until a plan has an annual twin,
+            so it can never sit on "Annual" while still showing monthly prices. */}
+        {hasAnnual(dbPlans) && (
         <div
           className="inline-flex items-center p-1 rounded-full border border-white/15"
           style={{
@@ -152,6 +154,7 @@ export default function Pricing({ onGetStarted }) {
             )
           })}
         </div>
+        )}
       </div>
 
       <motion.div
@@ -172,7 +175,7 @@ export default function Pricing({ onGetStarted }) {
           const save = useAnnual ? savesVsMonthly(base, db) : 0
           const price = db ? db.priceInr : annual ? plan.annual : plan.monthly
           const off = db && eligible && db.billingType === 'one_time' ? offerPct : 0
-          const now = Math.round(price * (100 - off)) / 100
+          const now = off > 0 ? newUserPrice(price, off) : price // never below Razorpay's Rs 1 minimum
           return (
             <motion.div
               key={`${plan.name}-${ci}`}

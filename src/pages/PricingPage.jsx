@@ -4,7 +4,7 @@ import SiteNav from '../components/SiteNav.jsx'
 import FooterCard from '../components/FooterCard.jsx'
 import Seo from '../shared/Seo.jsx'
 import { goToPath } from '../router.js'
-import { isAnnualPlan, hasAnnual, pickInterval } from '../services/planPairs.js'
+import { isAnnualPlan, hasAnnual, pickInterval, newUserPrice } from '../services/planPairs.js'
 import { isLoggedIn, fetchPlans, buyPlan, getStoredUsername, setStoredUsername, fetchMe, dashboardBase, fetchBillingStatus } from '../services/dashboardApi.js'
 
 // Standalone "Look at our Plans" pricing page. Renders the full feature
@@ -140,7 +140,7 @@ export default function PricingPage() {
     if (col.key === 'free' || !offerPct || !eligible) return null
     const p = planOf(col)
     if (!p || p.billingType !== 'one_time' || !p.priceInr) return null
-    return { list: p.priceInr, now: Math.round(p.priceInr * (100 - offerPct)) / 100 }
+    return { list: p.priceInr, now: newUserPrice(p.priceInr, offerPct) }
   }
 
   // Headline price for a column. Comes from the DB plan (so an admin price edit
