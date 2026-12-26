@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { popIn, popInParent } from '../motion-variants.js'
 import { useIsMobile } from '../shared/useIsMobile.js'
+import { isLoggedIn, fetchPlans, fetchBillingStatus } from '../services/dashboardApi.js'
 
 // Three tiers from the landing design. `monthly` is the headline price; `annual`
 // is the effective per-month price when billed yearly (a light discount). The
@@ -19,20 +20,22 @@ const PLANS = [
   },
   {
     badge: 'Pro',
+    slug: 'starter', // real DB plan this card sells; its price is read from /billing/plans
     name: 'Pro Creator',
     blurb: 'For creators who want to close brand deals. Full data, full control, full brand identity.',
-    monthly: 199,
-    annual: 199,
+    monthly: 499,
+    annual: 499,
     note: '/month • cancel anytime',
     features: ['Everything in Creator', 'Advanced analytics', 'Custom branding', 'Brand inquiry inbox', 'Priority support'],
     highlight: true,
   },
   {
     badge: 'Premium',
+    slug: 'core',
     name: 'Premium Creator',
     blurb: 'For professional creators and agencies. Advanced analytics and collaboration tools.',
-    monthly: 499,
-    annual: 499,
+    monthly: 832,
+    annual: 832,
     note: '/month • cancel anytime',
     features: ['Everything in Pro', 'Team collaboration', 'Multiple profiles', 'Priority brand listing', 'Dedicated manager'],
     highlight: false,
@@ -50,6 +53,16 @@ function Check() {
 
 export default function Pricing({ onGetStarted }) {
   const [annual, setAnnual] = useState(false)
+  // Real prices + the new-user offer, so this section can never drift from what
+  // checkout charges. Typed prices in PLANS are only the loading/failure fallback.
+  const [dbPlans, setDbPlans] = useState([])
+  const [offerPct, setOfferPct] = useState(0)
+  const [eligible, setEligible] = useState(true) // logged-out visitors count as new
+  useEffect(() => {
+    fetchPlans().then((r) => { setDbPlans(r.plans || []); setOfferPct(r.newUserDiscountPercent || 0) }).catch(() => {})
+    if (isLoggedIn()) fetchBillingStatus().then((d) => setEligible(d.newUserEligible !== false)).catch(() => {})
+  }, [])
+  const fmt = (n) => n.toFixed(2).replace(/\.00$/, '')
   // Active card index for the mobile carousel dots. Updated as the row scrolls.
   const [activeCard, setActiveCard] = useState(0)
   const scrollRef = useRef(null)
@@ -150,7 +163,10 @@ export default function Pricing({ onGetStarted }) {
         className="no-scrollbar flex md:grid md:grid-cols-3 gap-6 max-w-5xl relative z-10 overflow-x-auto md:overflow-visible snap-x snap-mandatory py-4 md:py-0 px-4 -mx-8 sm:mx-auto md:px-0"
       >
         {cards.map((plan, ci) => {
-          const price = annual ? plan.annual : plan.monthly
+          const db = plan.slug ? dbPlans.find((p) => p.slug === plan.slug) : null
+          const price = db ? db.priceInr : annual ? plan.annual : plan.monthly
+          const off = db && eligible && db.billingType === 'one_time' ? offerPct : 0
+          const now = Math.round(price * (100 - off)) / 100
           return (
             <motion.div
               key={`${plan.name}-${ci}`}
@@ -189,11 +205,15 @@ export default function Pricing({ onGetStarted }) {
               <p className="text-white/60 text-sm leading-relaxed mb-6 min-h-[40px]">{plan.blurb}</p>
 
               <div className="flex items-end gap-2 mb-6">
+                {off > 0 && (
+                  <span className="text-white/45 line-through mb-1 text-xl" style={{ fontFamily: "'Outfit', sans-serif" }}>₹{fmt(price)}</span>
+                )}
                 <span className="text-white font-bold" style={{ fontFamily: "'Outfit', sans-serif", fontSize: '40px', lineHeight: 1 }}>
-                  ₹{price}
+                  ₹{off > 0 ? fmt(now) : price}
                 </span>
                 <span className="text-white/55 text-sm mb-1">{plan.note}</span>
               </div>
+              {off > 0 && <p className="-mt-4 mb-5 text-xs font-semibold text-green-400">{off}% off for new users</p>}
 
               <button
                 type="button"
