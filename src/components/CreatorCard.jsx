@@ -42,9 +42,11 @@ export default function CreatorCard({ c }) {
         )}
         <div className="absolute -bottom-9 left-6">
           <div className="w-[76px] h-[76px] rounded-full overflow-hidden border-4" style={{ borderColor: '#0e0e14', background: '#1a1a22' }}>
-            {c.avatar
-              ? <img src={c.avatar} alt={c.name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
-              : <div className="w-full h-full grid place-items-center text-white/60 text-2xl font-bold" style={{ fontFamily: FONT }}>{(c.name || c.username || '?').charAt(0).toUpperCase()}</div>}
+            {/* Initial sits underneath; a photo that fails to load hides itself and reveals it. */}
+            <div className="relative w-full h-full grid place-items-center text-white/60 text-2xl font-bold" style={{ fontFamily: FONT }}>
+              {(c.name || c.username || '?').charAt(0).toUpperCase()}
+              {c.avatar && <img src={c.avatar} alt="" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />}
+            </div>
           </div>
         </div>
       </div>
