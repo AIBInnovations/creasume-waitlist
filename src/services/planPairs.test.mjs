@@ -23,7 +23,10 @@ assert.strictEqual(pickInterval(all, core, true), coreA)         // Annual selec
 assert.strictEqual(pickInterval([free, core], core, true), core) // Annual selected but no twin: stay monthly
 assert.strictEqual(pickInterval(all, free, true), free)
 
-assert.strictEqual(newUserPrice(499, 40), 299.4)
+assert.strictEqual(newUserPrice(499, 40), 299)
+assert.strictEqual(newUserPrice(749, 40), 449)
+assert.strictEqual(newUserPrice(4999, 40), 2999)
+assert.strictEqual(newUserPrice(7999, 40), 4799)
 assert.strictEqual(newUserPrice(1, 40), 1)                       // Razorpay minimum
 assert.strictEqual(newUserPrice(2999, 0), 2999)                  // offer off
 assert.strictEqual(savesVsMonthly(starter, starterA), 589)       // 299*12 - 2999

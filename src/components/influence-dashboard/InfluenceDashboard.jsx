@@ -13,7 +13,7 @@ import { goToPath } from '../../router.js'
 import EditProfileView from './EditProfileView.jsx'
 import ReferAndEarn from './ReferAndEarn.jsx'
 import UpgradeModal from './UpgradeModal.jsx'
-import { isAnnualPlan, hasAnnual, pickInterval, monthlyOf, savesVsMonthly } from '../../services/planPairs.js'
+import { isAnnualPlan, hasAnnual, pickInterval, monthlyOf, savesVsMonthly, newUserPrice } from '../../services/planPairs.js'
 import { OPEN_BILLING_EVENT } from './upgradePrompt.js'
 import SyncProgressBar from '../../shared/SyncProgressBar.jsx'
 import DashboardTour from './DashboardTour.jsx'
@@ -665,13 +665,16 @@ function BillingPanel() {
   // The new-user offer (from /billing/plans; only while /billing/status says they
   // haven't paid yet, and never on a pro-rated upgrade) competes with the coupon —
   // best of the two, never stacked. Mirrors the backend /billing/checkout, which
-  // rounds to PAISE, so the button shows exactly what Razorpay will charge.
+  // rounds the offer down to whole rupees and coupons to paise, so the button
+  // shows exactly what Razorpay will charge.
   const discountedInr = (p) => {
     if (p.billingType !== 'one_time') return null
     const newUserPct = status?.newUserEligible && !isUpgradeTo(p) ? offerPct : 0
     const pct = Math.max(couponInfo?.valid ? couponInfo.discountPercent : 0, newUserPct)
     if (!pct) return null
-    return Math.max(1, Math.round(baseInr(p) * (100 - pct)) / 100)
+    return pct === newUserPct && newUserPct > (couponInfo?.valid ? couponInfo.discountPercent : 0)
+      ? newUserPrice(baseInr(p), pct)
+      : Math.max(1, Math.round(baseInr(p) * (100 - pct)) / 100)
   }
   // Final amount the creator pays for plan p.
   const payInr = (p) => discountedInr(p) ?? baseInr(p)

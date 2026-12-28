@@ -21,7 +21,7 @@ const PLANS = [
   // from the DB price, no plan matches and checkout can't start. The slug is stable.
   { key: 'free', slug: 'free', name: 'Free', price: '0', unit: '/Lifetime', highlight: false },
   { key: 'pro', slug: 'starter', name: '₹499', unit: '/Month', highlight: false },
-  { key: 'premium', slug: 'core', name: '₹832', unit: '/Month', highlight: false },
+  { key: 'premium', slug: 'core', name: '₹749', unit: '/Month', highlight: false },
 ]
 
 // Feature matrix. Each row has the label and a value per plan in [free, pro,

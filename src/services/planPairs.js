@@ -21,8 +21,8 @@ export const hasAnnual = (plans) => plans.some((p) => p.pricePaise > 0 && annual
 /** Which plan to show/buy for a monthly plan: its annual twin when Annual is on and one exists. */
 export const pickInterval = (plans, monthly, annual) => (annual && annualTwin(plans, monthly)) || monthly
 
-/** What a never-paid user is charged: pct off, rounded to paise, never below Rs 1. */
-export const newUserPrice = (priceInr, pct) => Math.max(1, Math.round(priceInr * (100 - pct)) / 100)
+/** What a never-paid user is charged: pct off, rounded DOWN to whole rupees (as checkout does), never below Rs 1. */
+export const newUserPrice = (priceInr, pct) => Math.max(1, Math.floor((priceInr * (100 - pct)) / 100))
 
 /** How much cheaper the annual plan is than paying the monthly plan 12 times (0 if it isn't). */
 export const savesVsMonthly = (monthly, annualPlan) =>
